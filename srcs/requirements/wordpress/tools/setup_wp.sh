@@ -35,7 +35,7 @@ if [ "${READY}" -ne 1 ]; then
 fi
 
 if [ ! -f "${WP_PATH}/wp-config.php" ]; then
-	echo "Setting up WordPress in ${WP_PATH}..."
+	echo "Configuring WordPress in ${WP_PATH}..."
 
 	if [ ! -d "${WP_PATH}/wp-includes" ]; then
 		wp core download --path="${WP_PATH}" --allow-root
@@ -52,6 +52,10 @@ if [ ! -f "${WP_PATH}/wp-config.php" ]; then
 	wp config set WP_REDIS_HOST "${REDIS_HOST:-redis}" --path="${WP_PATH}" --allow-root
 	wp config set WP_REDIS_PORT "${REDIS_PORT:-6379}" --raw --path="${WP_PATH}" --allow-root
 	wp config set WP_CACHE true --raw --path="${WP_PATH}" --allow-root
+fi
+
+if ! wp core is-installed --path="${WP_PATH}" --allow-root >/dev/null 2>&1; then
+	echo "Installing WordPress site and users..."
 
 	wp core install \
 		--path="${WP_PATH}" \
@@ -63,13 +67,15 @@ if [ ! -f "${WP_PATH}/wp-config.php" ]; then
 		--skip-email \
 		--allow-root
 
-	wp user create \
-		"${WP_USER}" \
-		"${WP_USER_EMAIL}" \
-		--role=author \
-		--user_pass="${WP_USER_PASSWORD}" \
-		--path="${WP_PATH}" \
-		--allow-root
+	if ! wp user get "${WP_USER}" --path="${WP_PATH}" --allow-root >/dev/null 2>&1; then
+		wp user create \
+			"${WP_USER}" \
+			"${WP_USER_EMAIL}" \
+			--role=author \
+			--user_pass="${WP_USER_PASSWORD}" \
+			--path="${WP_PATH}" \
+			--allow-root
+	fi
 
 	wp plugin install redis-cache --activate --path="${WP_PATH}" --allow-root || true
 	wp redis enable --path="${WP_PATH}" --allow-root || true

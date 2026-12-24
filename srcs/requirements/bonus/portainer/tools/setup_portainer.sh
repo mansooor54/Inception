@@ -19,5 +19,6 @@ printf '%s' "${PORTAINER_PASSWORD}" > /run/portainer_admin_pwd
 exec /opt/portainer/portainer \
 	--data /data \
 	--bind :9000 \
+	--base-url /portainer \
 	--http-enabled \
 	--admin-password-file /run/portainer_admin_pwd

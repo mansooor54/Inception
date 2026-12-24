@@ -14,7 +14,7 @@ DB_PASSWORD="$(tr -d '\r\n' < /run/secrets/db_password | sed "s/'/''/g")"
 
 if [ ! -d "/var/lib/mysql/mysql" ]; then
 	echo "Initializing MariaDB system tables..."
-	mariadb-install-db --user=mysql --datadir=/var/lib/mysql >/dev/null
+	mariadb-install-db --user=mysql --datadir=/var/lib/mysql --skip-test-db >/dev/null
 fi
 
 if [ ! -f "/var/lib/mysql/.inception_initialized" ]; then
@@ -22,9 +22,9 @@ if [ ! -f "/var/lib/mysql/.inception_initialized" ]; then
 	mariadbd --user=mysql --bootstrap <<EOF
 USE mysql;
 FLUSH PRIVILEGES;
-DELETE FROM mysql.user WHERE User='';
+DROP USER IF EXISTS ''@'localhost';
+DROP USER IF EXISTS ''@'%';
 DROP DATABASE IF EXISTS test;
-DELETE FROM mysql.db WHERE Db='test';
 ALTER USER 'root'@'localhost' IDENTIFIED BY '${DB_ROOT_PASSWORD}';
 CREATE DATABASE IF NOT EXISTS \`${MYSQL_DATABASE}\`;
 CREATE USER IF NOT EXISTS '${MYSQL_USER}'@'%' IDENTIFIED BY '${DB_PASSWORD}';
