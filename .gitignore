@@ -6,7 +6,6 @@ secrets/
 *.pem
 
 # Subject PDF and editor/OS artifacts
-Inception.subject.pdf
 __pycache__/
 *.pyc
 .DS_Store
