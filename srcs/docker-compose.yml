@@ -69,7 +69,7 @@ services:
     env_file:
       - .env
     ports:
-      - "443:443"
+      - "${NGINX_PORT:-443}:443"
     volumes:
       - wordpress_data:/var/www/wordpress
     networks:
@@ -90,7 +90,7 @@ services:
     secrets:
       - credentials
     ports:
-      - "21:21"
+      - "${FTP_PORT:-21}:21"
       - "21100-21110:21100-21110"
     volumes:
       - wordpress_data:/var/www/wordpress
