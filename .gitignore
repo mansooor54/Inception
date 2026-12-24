@@ -1,0 +1,14 @@
+# Sensitive environment variables and Docker secrets (NEVER commit!)
+srcs/.env
+secrets/
+*.key
+*.crt
+*.pem
+
+# Subject PDF and editor/OS artifacts
+Inception.subject.pdf
+__pycache__/
+*.pyc
+.DS_Store
+*.swp
+*~

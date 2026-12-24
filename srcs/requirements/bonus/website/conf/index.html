@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>malmarzo — Inception Infrastructure Showcase</title>
+	<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+	<header class="site-header">
+		<div class="container header-inner">
+			<a class="brand" href="./">
+				<span class="brand-badge">42</span>
+				<span>malmarzo<strong>.42.fr</strong></span>
+			</a>
+			<nav aria-label="Primary navigation" class="nav-links">
+				<a href="#architecture">Architecture</a>
+				<a href="#services">Services</a>
+				<a href="#security">Security</a>
+				<a href="/">WordPress</a>
+				<button type="button" id="theme-toggle" class="btn-ghost" aria-label="Toggle color theme">Theme</button>
+			</nav>
+		</div>
+	</header>
+
+	<main>
+		<section class="hero">
+			<div class="container">
+				<p class="eyebrow">42 Abu Dhabi &middot; System Administration &amp; Docker</p>
+				<h1>Inception Containerized Infrastructure</h1>
+				<p class="lead">
+					A multi-service Docker Compose stack built entirely from custom
+					<code>debian:bookworm</code> Dockerfiles, featuring TLS-only ingress,
+					isolated bridge networking, Docker Secrets, persistent named volumes,
+					and full bonus services — zero PHP used on this showcase site.
+				</p>
+				<div class="hero-actions">
+					<a class="btn-primary" href="/">Open WordPress</a>
+					<a class="btn-secondary" href="/adminer/">Open Adminer</a>
+					<a class="btn-secondary" href="/portainer/">Open Portainer</a>
+				</div>
+			</div>
+		</section>
+
+		<section id="architecture" class="section">
+			<div class="container">
+				<h2>Architecture Overview</h2>
+				<div class="diagram-card">
+					<div class="diagram-row">
+						<div class="node node-edge">
+							<span class="node-tag">Port 443 &middot; TLS 1.2/1.3</span>
+							<h3>NGINX</h3>
+							<p>Sole HTTPS entrypoint &amp; reverse proxy</p>
+						</div>
+					</div>
+					<div class="diagram-arrow" aria-hidden="true">&#8595;</div>
+					<div class="diagram-grid">
+						<div class="node">
+							<span class="node-tag">FastCGI :9000</span>
+							<h3>WordPress + PHP-FPM</h3>
+							<p>Automated WP-CLI setup + Redis object cache</p>
+						</div>
+						<div class="node">
+							<span class="node-tag">SQL :3306</span>
+							<h3>MariaDB</h3>
+							<p>Dedicated relational database with bootstrap init</p>
+						</div>
+						<div class="node">
+							<span class="node-tag">Cache :6379</span>
+							<h3>Redis</h3>
+							<p>In-memory LRU cache backing WordPress</p>
+						</div>
+						<div class="node">
+							<span class="node-tag">FTP :21</span>
+							<h3>vsftpd</h3>
+							<p>Chrooted FTP access to WordPress volume</p>
+						</div>
+						<div class="node">
+							<span class="node-tag">UI /adminer/</span>
+							<h3>Adminer</h3>
+							<p>Lightweight browser database manager</p>
+						</div>
+						<div class="node">
+							<span class="node-tag">UI /portainer/</span>
+							<h3>Portainer CE</h3>
+							<p>Container, volume &amp; network management GUI</p>
+						</div>
+					</div>
+				</div>
+			</div>
+		</section>
+
+		<section id="services" class="section">
+			<div class="container">
+				<div class="section-head">
+					<h2>Service Inventory</h2>
+					<div class="filter-bar" role="group" aria-label="Filter services">
+						<button type="button" class="filter-btn active" data-filter="all">All (8)</button>
+						<button type="button" class="filter-btn" data-filter="mandatory">Mandatory (3)</button>
+						<button type="button" class="filter-btn" data-filter="bonus">Bonus (5)</button>
+					</div>
+				</div>
+				<div class="card-grid" id="service-grid">
+					<article class="card" data-category="mandatory">
+						<span class="pill pill-mandatory">Mandatory</span>
+						<h3>NGINX</h3>
+						<p>Terminates TLSv1.2/TLSv1.3 on port 443 with a self-signed certificate and proxies PHP to WordPress plus bonus web UIs.</p>
+					</article>
+					<article class="card" data-category="mandatory">
+						<span class="pill pill-mandatory">Mandatory</span>
+						<h3>WordPress + PHP-FPM</h3>
+						<p>Runs PHP-FPM 8.2 in the foreground (PID 1), initializes WordPress and two users via WP-CLI, and connects to MariaDB and Redis.</p>
+					</article>
+					<article class="card" data-category="mandatory">
+						<span class="pill pill-mandatory">Mandatory</span>
+						<h3>MariaDB</h3>
+						<p>Bootstraps database and user privileges cleanly from Docker Secrets and persists data to <code>/home/malmarzo/data/mariadb</code>.</p>
+					</article>
+					<article class="card" data-category="bonus">
+						<span class="pill pill-bonus">Bonus</span>
+						<h3>Redis</h3>
+						<p>Provides in-memory object caching for WordPress via <code>phpredis</code> with a 256MB LRU eviction policy.</p>
+					</article>
+					<article class="card" data-category="bonus">
+						<span class="pill pill-bonus">Bonus</span>
+						<h3>FTP (vsftpd)</h3>
+						<p>Offers authenticated, chrooted passive FTP access directly to the shared WordPress named volume.</p>
+					</article>
+					<article class="card" data-category="bonus">
+						<span class="pill pill-bonus">Bonus</span>
+						<h3>Static Website</h3>
+						<p>This standalone HTML5, CSS3, and JavaScript showcase served by a lightweight Python 3 HTTP server (no PHP).</p>
+					</article>
+					<article class="card" data-category="bonus">
+						<span class="pill pill-bonus">Bonus</span>
+						<h3>Adminer</h3>
+						<p>Browser-based MariaDB administration tool proxied over HTTPS at <code>/adminer/</code>.</p>
+					</article>
+					<article class="card" data-category="bonus">
+						<span class="pill pill-bonus">Bonus</span>
+						<h3>Portainer CE</h3>
+						<p>Real-time Docker management interface for inspecting containers, logs, networks, and volumes at <code>/portainer/</code>.</p>
+					</article>
+				</div>
+			</div>
+		</section>
+
+		<section id="security" class="section">
+			<div class="container">
+				<h2>Design Principles</h2>
+				<ul class="principles">
+					<li><strong>Penultimate Stable Base:</strong> Every container builds from <code>debian:bookworm</code> — never unpinned tags and no prebuilt app images.</li>
+					<li><strong>Clean PID 1 Processes:</strong> Every container executes its primary daemon in the foreground via <code>exec</code> with zero infinite-loop hacks.</li>
+					<li><strong>Zero Hardcoded Secrets:</strong> All passwords live in gitignored Docker Secrets mounted read-only under <code>/run/secrets/</code>.</li>
+					<li><strong>Persistent Named Volumes:</strong> Data is managed via Docker named volumes mapped to <code>/home/malmarzo/data</code>.</li>
+				</ul>
+			</div>
+		</section>
+	</main>
+
+	<footer class="site-footer">
+		<div class="container">
+			<p>Built by <strong>malmarzo</strong> for the 42 Inception curriculum &middot; Pure HTML5 / CSS3 / JS served via Python 3.</p>
+		</div>
+	</footer>
+
+	<script src="./app.js"></script>
+</body>
+</html>
